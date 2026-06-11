@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Missão Empregabilidade</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#F5F4FF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1a1a1a;font-size:16px}
+
+/* ── TELAS ── */
+.tela{display:none;min-height:100vh}
+.tela.ativa{display:block}
+
+/* ── IDENTIFICAÇÃO ── */
+#tela-id{background:#F5F4FF;display:flex;align-items:center;justify-content:center;padding:24px}
+#tela-id.ativa{display:flex}
+.id-card{background:#fff;border-radius:20px;border:1px solid #e0ddf8;padding:28px 24px;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(83,74,183,0.07)}
+.id-logo{text-align:center;margin-bottom:18px}
+.id-logo i{font-size:40px;color:#534AB7}
+.id-titulo{font-size:21px;font-weight:700;color:#1a1a1a;text-align:center;margin-bottom:4px}
+.id-sub{font-size:13px;color:#888;text-align:center;margin-bottom:24px}
+.id-label{font-size:12px;font-weight:600;color:#534AB7;margin-bottom:6px;display:block;letter-spacing:.3px}
+.id-input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #e0ddf8;font-size:15px;background:#fff;color:#1a1a1a;outline:none;transition:border-color .15s;margin-bottom:16px}
+.id-input:focus{border-color:#7F77DD}
+.id-btn{width:100%;padding:14px;border-radius:10px;border:none;background:#534AB7;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
+.id-btn:active{background:#3C3489}
+.id-btn:disabled{background:#ccc;cursor:default}
+.facilitadora-link{text-align:center;margin-top:16px}
+.facilitadora-link button{font-size:12px;color:#aaa;background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e8e5ff;padding:12px 16px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.av{width:40px;height:40px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.xp-info{flex:1;min-width:100px}
+.rnk{font-size:12px;font-weight:600;color:#534AB7}
+.bar-bg{height:7px;background:#EEEDFE;border-radius:99px;margin-top:5px}
+.bar-fill{height:100%;border-radius:99px;background:#7F77DD;transition:width 0.4s ease}
+.stats{display:flex;gap:8px}
+.stat{background:#F5F4FF;border-radius:10px;padding:6px 12px;text-align:center}
+.stat-val{font-size:17px;font-weight:600;color:#1a1a1a}
+.stat-lbl{font-size:10px;color:#888}
+.aluno-bar{width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:2px}
+.aluno-nome-top{font-size:12px;color:#534AB7;font-weight:600}
+.aluno-turma-top{font-size:11px;color:#aaa}
+.reset-btn{font-size:11px;color:#aaa;background:none;border:none;cursor:pointer;text-decoration:underline;padding:0}
+
+/* ── TOAST ── */
+.toast{display:none;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:1px solid #9FE1CB;background:#E1F5EE;margin:10px 16px 0}
+.toast.show{display:flex}
+.toast-txt{font-size:13px;color:#085041;flex:1}
+.toast-x{font-size:15px;color:#0F6E56;background:none;border:none;cursor:pointer;padding:0}
+
+/* ── LISTA ── */
+.list{padding:12px 16px 80px;display:flex;flex-direction:column;gap:8px}
+
+/* ── FASES ── */
+.fase-hdr{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;border:1px solid #e0ddf8;background:#fff;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.fase-hdr:active{background:#faf9ff}
+.fase-hdr.locked{opacity:.45;cursor:default}
+.f-icon{font-size:20px;width:26px;text-align:center;flex-shrink:0}
+.f-meta{flex:1;min-width:0}
+.f-title{font-size:13.5px;font-weight:600;color:#1a1a1a}
+.f-sub{font-size:11px;color:#888;margin-top:1px}
+.f-badge{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.f-prog{font-size:11px;color:#aaa;white-space:nowrap;flex-shrink:0}
+.f-chev{font-size:16px;color:#aaa;transition:transform .2s;flex-shrink:0}
+.f-chev.open{transform:rotate(180deg)}
+.missoes{display:none;flex-direction:column;gap:5px;padding:5px 0 2px 2px}
+.missoes.open{display:flex}
+.hint{font-size:11.5px;color:#aaa;padding:8px 12px;border-left:2px solid #e8e5ff;margin-bottom:2px}
+
+/* ── MISSÃO ROW ── */
+.m-row{border-radius:12px;border:1px solid #eeecfc;background:#fff;overflow:hidden}
+.m-row.done{border-color:#9FE1CB}
+.m-row.locked{opacity:.4;pointer-events:none}
+
+.m-main{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;-webkit-tap-highlight-color:transparent;min-height:52px}
+.m-row:not(.done):not(.locked) .m-main{cursor:default}
+.m-check{width:22px;height:22px;border-radius:6px;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.m-row.done .m-check{background:#1D9E75;border-color:#0F6E56}
+.m-chk-ic{font-size:13px;color:white;display:none}
+.m-row.done .m-chk-ic{display:block}
+.m-lbl{font-size:13.5px;color:#1a1a1a;line-height:1.4;font-weight:500}
+.m-row.done .m-lbl{color:#888;text-decoration:line-through}
+.m-dica{font-size:11.5px;color:#aaa;margin-top:3px;line-height:1.45}
+.m-xp{font-size:11px;font-weight:600;color:#534AB7;margin-top:3px}
+
+/* ── ENTREGA ── */
+.entrega-area{border-top:1px solid #eeecfc;padding:12px 13px;background:#fafafe}
+.entrega-titulo{font-size:11.5px;font-weight:600;color:#534AB7;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.file-label{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:9px;border:1.5px dashed #AFA9EC;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.file-label:active{border-color:#534AB7;background:#EEEDFE}
+.file-label span{font-size:12.5px;color:#534AB7;font-weight:500}
+.file-input{display:none}
+.file-selecionado{display:none;align-items:center;gap:6px;padding:8px 10px;background:#E1F5EE;border-radius:8px;margin-bottom:8px;font-size:12px;color:#085041}
+.file-selecionado.show{display:flex}
+.confirmar-btn{width:100%;margin-top:8px;padding:11px;border-radius:9px;border:none;background:#534AB7;color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:none;align-items:center;justify-content:center;gap:6px}
+.confirmar-btn:active{background:#3C3489}
+.confirmar-btn.show{display:flex}
+.enviado-badge{display:none;align-items:center;gap:6px;padding:8px 12px;background:#E1F5EE;border-radius:9px;font-size:12px;color:#085041;font-weight:500;margin-top:4px}
+.enviado-badge.show{display:flex}
+
+/* ── CONGRATS ── */
+.congrats{display:none;text-align:center;padding:22px 16px;border-radius:14px;border:1px solid #9FE1CB;background:#E1F5EE}
+.congrats.show{display:block}
+.cg-t{font-size:15px;font-weight:600;color:#085041;margin-bottom:6px}
+.cg-s{font-size:13px;color:#0F6E56}
+
+/* ── PAINEL FACILITADORA ── */
+#tela-senha{background:#F5F4FF;display:none;align-items:center;justify-content:center;padding:24px;min-height:100vh}
+#tela-senha.ativa{display:flex}
+#tela-painel{background:#F5F4FF;display:none;min-height:100vh}
+#tela-painel.ativa{display:block}
+
+.painel-topbar{background:#2D2570;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.painel-titulo{font-size:15px;font-weight:700;color:#fff;flex:1}
+.painel-back{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+
+.painel-list{padding:12px 16px 60px;display:flex;flex-direction:column;gap:8px}
+.painel-empty{text-align:center;padding:48px 16px;color:#aaa;font-size:14px}
+
+.aluno-card{background:#fff;border-radius:14px;border:1px solid #e0ddf8;overflow:hidden}
+.aluno-card-hdr{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aluno-card-av{width:36px;height:36px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:#534AB7}
+.aluno-card-info{flex:1;min-width:0}
+.aluno-card-nome{font-size:14px;font-weight:600;color:#1a1a1a}
+.aluno-card-turma{font-size:11px;color:#888;margin-top:1px}
+.aluno-card-stats{display:flex;gap:6px;align-items:center}
+.aluno-xp-tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:#EEEDFE;color:#534AB7}
+.aluno-miss-tag{font-size:11px;color:#aaa}
+.aluno-chev{font-size:16px;color:#ccc;transition:transform .2s}
+.aluno-chev.open{transform:rotate(180deg)}
+
+.aluno-entregas{display:none;border-top:1px solid #f0eeff;padding:10px 14px;background:#fafafe;flex-direction:column;gap:6px}
+.aluno-entregas.open{display:flex}
+
+.entrega-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid #eeecfc;background:#fff}
+.entrega-item.avaliado{border-color:#9FE1CB;background:#f0fbf7}
+.ei-info{flex:1;min-width:0}
+.ei-missao{font-size:12.5px;font-weight:600;color:#1a1a1a;line-height:1.3}
+.ei-meta{font-size:11px;color:#aaa;margin-top:2px}
+.ei-img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid #eee;cursor:pointer}
+.ei-img-doc{width:56px;height:56px;border-radius:8px;background:#EEEDFE;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;cursor:pointer}
+.avaliar-btn{margin-top:8px;padding:7px 12px;border-radius:8px;border:none;background:#534AB7;color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.avaliar-btn.ok{background:#1D9E75}
+.avaliar-btn.ok::before{content:'✓ '}
+
+/* ── MODAL IMAGEM ── */
+#img-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center;padding:16px}
+#img-modal.show{display:flex}
+#img-modal img{max-width:100%;max-height:90vh;border-radius:12px}
+#img-modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.2);border:none;color:#fff;font-size:22px;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ── LOADING ── */
+.loading{text-align:center;padding:20px;color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ══ TELA IDENTIFICAÇÃO ══ -->
+<div id="tela-id" class="tela ativa">
+  <div class="id-card">
+    <div class="id-logo"><i class="ti ti-rocket"></i></div>
+    <div class="id-titulo">Missão Empregabilidade</div>
+    <div class="id-sub">Preencha seus dados para começar</div>
+    <label class="id-label">Seu nome completo</label>
+    <input class="id-input" id="inp-nome" type="text" placeholder="Ex: Maria Silva" autocomplete="name" oninput="validarId()">
+    <label class="id-label">Sua turma</label>
+    <input class="id-input" id="inp-turma" type="text" placeholder="Ex: Turma A — 2024" oninput="validarId()">
+    <button class="id-btn" id="btn-comecar" onclick="comecar()" disabled>Começar missões →</button>
+    <div class="facilitadora-link"><button onclick="irParaSenha()">Sou facilitadora →</button></div>
+  </div>
+</div>
+
+<!-- ══ TELA JOGO ══ -->
+<div id="tela-jogo" class="tela">
+  <div class="topbar">
+    <div class="av" id="av"><i class="ti ti-user" style="font-size:20px;color:#534AB7"></i></div>
+    <div class="xp-info">
+      <div class="rnk" id="rnk">Recruta — 0% completo</div>
+      <div class="bar-bg"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="xpv">0</div><div class="stat-lbl">XP</div></div>
+      <div class="stat"><div class="stat-val" id="mv">0</div><div class="stat-lbl">missões</div></div>
+    </div>
+    <div class="aluno-bar">
+      <div><span class="aluno-nome-top" id="show-nome"></span> <span style="color:#ddd">·</span> <span class="aluno-turma-top" id="show-turma"></span></div>
+      <button class="reset-btn" onclick="resetAll()">reiniciar</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">
+    <i class="ti ti-trophy" style="font-size:18px;color:#0F6E56"></i>
+    <span id="tmsg" class="toast-txt"></span>
+    <button class="toast-x" onclick="hideToast()"><i class="ti ti-x"></i></button>
+  </div>
+
+  <div class="list">
+    <div class="congrats" id="cg">
+      <p class="cg-t"><i class="ti ti-star"></i> Nível máximo desbloqueado!</p>
+      <p class="cg-s">Você completou todas as missões e está pronto para o mercado!</p>
+    </div>
+    <div id="root"></div>
+  </div>
+</div>
+
+<!-- ══ TELA SENHA FACILITADORA ══ -->
+<div id="tela-senha" class="tela">
+  <div class="id-card">
+    <div class="id-logo"><i class="ti ti-shield-check" style="color:#2D2570"></i></div>
+    <div class="id-titulo">Área da Facilitadora</div>
+    <div class="id-sub">Digite sua senha para acessar</div>
+    <label class="id-label">Senha</label>
+    <input class="id-input" id="inp-senha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')verificarSenha()">
+    <button class="id-btn" onclick="verificarSenha()" style="background:#2D2570">Entrar →</button>
+    <div class="facilitadora-link"><button onclick="mostrarTela('tela-id')">← Voltar</button></div>
+    <div id="senha-erro" style="color:#e05c5c;font-size:13px;text-align:center;margin-top:10px;display:none">Senha incorreta. Tente novamente.</div>
+  </div>
+</div>
+
+<!-- ══ TELA PAINEL ══ -->
+<div id="tela-painel" class="tela">
+  <div class="painel-topbar">
+    <i class="ti ti-layout-dashboard" style="font-size:20px;color:#fff"></i>
+    <div class="painel-titulo">Painel da Facilitadora</div>
+    <button class="painel-back" onclick="mostrarTela('tela-id')">← Sair</button>
+  </div>
+  <div class="painel-list" id="painel-root">
+    <div class="loading"><i class="ti ti-loader" style="font-size:20px"></i><br>Carregando entregas...</div>
+  </div>
+</div>
+
+<!-- ══ MODAL IMAGEM ══ -->
+<div id="img-modal">
+  <button id="img-modal-close" onclick="fecharImgModal()"><i class="ti ti-x"></i></button>
+  <img id="img-modal-src" src="" alt="Entrega">
+</div>
+
+<script>
+// ══ DADOS DAS FASES ══
+const FASES=[
+  {id:'f1',icon:'ti-rocket',title:'Fase 1 — Lançamento',sub:'Primeiros passos no mundo do trabalho',
+   cor:'#534AB7',bg:'#EEEDFE',tc:'#3C3489',bc:'#AFA9EC',unlock:0,
+   missoes:[
+    {l:'Criar um e-mail profissional',d:'Digite seu endereço de e-mail profissional (nome.sobrenome). Zero apelido ou número aleatório.',xp:50,entrega:false,digitarEmail:true},
+    {l:'Enviar seu currículo',d:'1 página: nome, contato, formação e sua experiência na aprendizagem.',xp:100,entrega:true,tipo:'arquivo',label:'Anexar currículo (PDF ou foto)'},
+    {l:'Criar perfil no LinkedIn e enviar o link',d:'Foto, nome completo e empresa. Isso já te coloca no radar.',xp:80,entrega:false,digitarLink:true},
+    {l:'Se cadastrar em 2 plataformas de vagas',d:'Escolha 2: Catho, Indeed, InfoJobs ou Vagas.com.',xp:100,entrega:true,tipo:'print',label:'Tirar print dos 2 cadastros'},
+  ]},
+  {id:'f2',icon:'ti-map',title:'Fase 2 — Exploração',sub:'Descobrindo o que o mercado quer',
+   cor:'#185FA5',bg:'#E6F1FB',tc:'#0C447C',bc:'#85B7EB',unlock:280,
+   missoes:[
+    {l:'Enviar mensagem para profissional da área no LinkedIn',d:'Pergunte como ele entrou na área. Seja direto e educado.',xp:120,entrega:true,tipo:'print',label:'Tirar print da conversa'},
+    {l:'Seguir 5 empresas da sua área no LinkedIn',d:'Você começa a ver vagas antes de todo mundo.',xp:80,entrega:true,tipo:'print',label:'Tirar print das empresas seguidas'},
+  ]},
+  {id:'f3',icon:'ti-shield',title:'Fase 3 — Construção',sub:'Construindo sua presença profissional',
+   cor:'#0F6E56',bg:'#E1F5EE',tc:'#085041',bc:'#5DCAA5',unlock:480,
+   missoes:[
+    {l:'Publicar algo no LinkedIn pela primeira vez',d:'Um aprendizado, uma conquista. Curto e seu.',xp:120,entrega:true,tipo:'print',label:'Tirar print do post publicado'},
+    {l:'Se cadastrar em um curso gratuito da sua área',d:'Sebrae, Google Ateliê Digital, Alura Start, Senai EAD — todos gratuitos.',xp:100,entrega:true,tipo:'print',label:'Tirar print do cadastro no curso'},
+    {l:'Pedir recomendação no LinkedIn',d:'Supervisor ou colega. Uma frase honesta já vale muito.',xp:150,entrega:true,tipo:'print',label:'Tirar print da recomendação recebida'},
+  ]},
+  {id:'f4',icon:'ti-sword',title:'Fase 4 — Arena',sub:'Disputando as melhores oportunidades',
+   cor:'#854F0B',bg:'#FAEEDA',tc:'#633806',bc:'#EF9F27',unlock:850,
+   missoes:[
+    {l:'Simular uma entrevista na frente da turma',d:'Momento real de prática: toda a turma assiste e aprende.',xp:200,entrega:false},
+    {l:'Definir uma meta de carreira para 12 meses',d:'Escreva como meta SMART: específica, mensurável, com prazo.',xp:150,entrega:true,tipo:'arquivo',label:'Enviar foto ou arquivo com sua meta'},
+  ]},
+];
+
+const RANKS=[
+  {min:0,lbl:'Recruta',icon:'ti-user'},
+  {min:250,lbl:'Candidato',icon:'ti-id-badge'},
+  {min:600,lbl:'Profissional',icon:'ti-briefcase'},
+  {min:1100,lbl:'Destaque',icon:'ti-star'},
+  {min:1600,lbl:'Referência',icon:'ti-trophy'},
+];
+const TOTAL_XP=FASES.reduce((s,f)=>s+f.missoes.reduce((a,m)=>a+m.xp,0),0);
+const TOTAL_MISS=FASES.reduce((s,f)=>s+f.missoes.length,0);
+const SENHA='Sarasantos';
+
+let done={},openFases={f1:true},aluno={nome:'',turma:''};
+window._files={};   // base64 das imagens/arquivos em memória
+window._avaliados={}; // avaliações da facilitadora (em memória nesta sessão)
+
+// ══ STORAGE NUVEM (artifact storage compartilhado) ══
+async function cloudSave(alunoKey, data){
+  try{
+    await window.storage.set('aluno:'+alunoKey, JSON.stringify(data), true);
+  }catch(e){}
+}
+async function cloudGetAll(){
+  try{
+    const res = await window.storage.list('aluno:', true);
+    if(!res||!res.keys)return[];
+    const items=[];
+    for(const k of res.keys){
+      try{
+        const r=await window.storage.get(k, true);
+        if(r&&r.value) items.push(JSON.parse(r.value));
+      }catch(e){}
+    }
+    return items;
+  }catch(e){return[];}
+}
+async function cloudAvaliar(alunoKey, missaoKey){
+  try{
+    const r=await window.storage.get('aluno:'+alunoKey, true);
+    if(!r||!r.value)return;
+    const data=JSON.parse(r.value);
+    data.avaliados=data.avaliados||{};
+    data.avaliados[missaoKey]=true;
+    await window.storage.set('aluno:'+alunoKey, JSON.stringify(data), true);
+  }catch(e){}
+}
+
+// ══ LOCAL STORAGE (progresso individual) ══
+function localSave(){try{localStorage.setItem('empg6',JSON.stringify({done,openFases,aluno}));}catch(e){}}
+function localLoad(){try{const d=localStorage.getItem('empg6');if(d){const p=JSON.parse(d);done=p.done||{};openFases=p.openFases||{f1:true};aluno=p.aluno||{nome:'',turma:''};}}catch(e){}}
+
+function alunoKey(){return (aluno.nome+'_'+aluno.turma).replace(/\s+/g,'_').toLowerCase();}
+
+function calcXP(){return FASES.reduce((s,f)=>s+f.missoes.reduce((a,m,i)=>a+(done[f.id+'_'+i]?m.xp:0),0),0);}
+function calcMiss(){return Object.values(done).filter(Boolean).length;}
+function getRank(xp){let r=RANKS[0];RANKS.forEach(rk=>{if(xp>=rk.min)r=rk;});return r;}
+
+// ══ TELAS ══
+function mostrarTela(id){
+  document.querySelectorAll('.tela').forEach(t=>{t.classList.remove('ativa');t.style.display='none';});
+  const t=document.getElementById(id);
+  if(t){t.classList.add('ativa');t.style.display=id==='tela-id'||id==='tela-senha'?'flex':'block';}
+}
+
+// ══ IDENTIFICAÇÃO ══
+function validarId(){
+  const n=document.getElementById('inp-nome').value.trim();
+  const t=document.getElementById('inp-turma').value.trim();
+  document.getElementById('btn-comecar').disabled=!(n.length>1&&t.length>0);
+}
+function comecar(){
+  aluno.nome=document.getElementById('inp-nome').value.trim();
+  aluno.turma=document.getElementById('inp-turma').value.trim();
+  localSave();
+  mostrarTela('tela-jogo');
+  render();
+}
+
+// ══ SENHA FACILITADORA ══
+function irParaSenha(){mostrarTela('tela-senha');}
+function verificarSenha(){
+  const v=document.getElementById('inp-senha').value;
+  if(v===SENHA){
+    document.getElementById('senha-erro').style.display='none';
+    mostrarTela('tela-painel');
+    carregarPainel();
+  } else {
+    document.getElementById('senha-erro').style.display='block';
+  }
+}
+
+// ══ TOAST ══
+let tt;
+function showToast(msg){document.getElementById('tmsg').textContent=msg;document.getElementById('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(hideToast,3500);}
+function hideToast(){document.getElementById('toast').classList.remove('show');}
+
+// ══ JOGO ══
+function toggleFase(fid){
+  const xp=calcXP();
+  const fase=FASES.find(f=>f.id===fid);
+  if(xp<fase.unlock)return;
+  openFases[fid]=!openFases[fid];
+  localSave();render();
+}
+
+function handleFile(fid,idx,inputEl){
+  const file=inputEl.files[0];
+  if(!file)return;
+  const key=fid+'_'+idx;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    window._files[key]={name:file.name,data:e.target.result,type:file.type};
+    const st=document.getElementById('fst_'+key);
+    const btn=document.getElementById('fbtn_'+key);
+    if(st){st.innerHTML='<i class="ti ti-paperclip" style="font-size:13px"></i> '+file.name;st.classList.add('show');}
+    if(btn)btn.classList.add('show');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function confirmarEntrega(fid,idx){
+  const key=fid+'_'+idx;
+  const f=window._files[key];
+  if(!f){alert('Selecione um arquivo antes de confirmar.');return;}
+
+  const btn=document.getElementById('fbtn_'+key);
+  if(btn){btn.textContent='Enviando...';btn.disabled=true;}
+
+  // salvar na nuvem
+  const m=FASES.find(fa=>fa.id===fid).missoes[idx];
+  const timestamp=new Date().toLocaleString('pt-BR');
+
+  // buscar dados anteriores ou criar novo
+  let alunoData;
+  try{
+    const r=await window.storage.get('aluno:'+alunoKey(), true);
+    alunoData=r&&r.value?JSON.parse(r.value):{nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+  }catch(e){
+    alunoData={nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+  }
+
+  alunoData.entregas[key]={
+    missao:m.l,
+    fase:fid,
+    idx:idx,
+    arquivo:f.name,
+    tipo:f.type,
+    data64:f.data,
+    timestamp:timestamp,
+    xp:m.xp
+  };
+  alunoData.xpTotal=calcXP()+m.xp;
+
+  await cloudSave(alunoKey(), alunoData);
+
+  // marcar missão como concluída
+  done[key]=true;
+  localSave();
+  showToast('+'+m.xp+' XP — "'+m.l.substring(0,34)+(m.l.length>34?'..':'')+'"');
+  render();
+}
+
+function marcarDone(fid,idx){
+  const key=fid+'_'+idx;
+  const m=FASES.find(f=>f.id===fid).missoes[idx];
+  done[key]=true;
+  showToast('+'+m.xp+' XP — "'+m.l.substring(0,34)+'"');
+  localSave();render();
+}
+
+async function confirmarTexto(fid,idx){
+  const key=fid+'_'+idx;
+  const input=document.getElementById('etxt_'+key);
+  const val=input?input.value.trim():'';
+  if(!val){alert('Preencha o campo antes de confirmar.');return;}
+  const m=FASES.find(f=>f.id===fid).missoes[idx];
+
+  const btn=document.getElementById('fbtn_'+key);
+  if(btn){btn.textContent='Salvando...';btn.disabled=true;}
+
+  let alunoData;
+  try{
+    const r=await window.storage.get('aluno:'+alunoKey(),true);
+    alunoData=r&&r.value?JSON.parse(r.value):{nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+  }catch(e){
+    alunoData={nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+  }
+
+  alunoData.entregas[key]={
+    missao:m.l,fase:fid,idx:idx,
+    arquivo:null,tipo:'texto',
+    texto:val,
+    timestamp:new Date().toLocaleString('pt-BR'),
+    xp:m.xp
+  };
+  alunoData.xpTotal=(calcXP()+m.xp);
+  await cloudSave(alunoKey(),alunoData);
+
+  aluno['texto_'+key]=val;
+  done[key]=true;
+  showToast('+'+m.xp+' XP — "'+m.l.substring(0,34)+'"');
+  localSave();render();
+}
+
+function resetAll(){
+  if(!confirm('Reiniciar todo o progresso?'))return;
+  done={};openFases={f1:true};window._files={};
+  hideToast();localSave();render();
+}
+
+// ══ RENDER JOGO ══
+function render(){
+  const xp=calcXP(),miss=calcMiss();
+  const pct=Math.round((xp/TOTAL_XP)*100);
+  const rank=getRank(xp);
+  document.getElementById('xpv').textContent=xp;
+  document.getElementById('mv').textContent=miss;
+  document.getElementById('bar').style.width=pct+'%';
+  document.getElementById('rnk').textContent=rank.lbl+' — '+pct+'% completo';
+  document.getElementById('av').innerHTML='<i class="ti '+rank.icon+'" style="font-size:20px;color:#534AB7"></i>';
+  document.getElementById('show-nome').textContent=aluno.nome;
+  document.getElementById('show-turma').textContent=aluno.turma;
+  document.getElementById('cg').classList.toggle('show',miss===TOTAL_MISS);
+
+  const root=document.getElementById('root');
+  root.innerHTML='';
+
+  FASES.forEach(fase=>{
+    const unlocked=xp>=fase.unlock;
+    const isOpen=!!openFases[fase.id];
+    const doneCount=fase.missoes.filter((_,i)=>done[fase.id+'_'+i]).length;
+    const totalXP=fase.missoes.reduce((s,m)=>s+m.xp,0);
+    const wrap=document.createElement('div');
+
+    const hdr=document.createElement('div');
+    hdr.className='fase-hdr'+(unlocked?'':' locked');
+    hdr.onclick=()=>toggleFase(fase.id);
+    hdr.innerHTML=`
+      <i class="ti ${fase.icon} f-icon" style="color:${fase.cor}"></i>
+      <div class="f-meta">
+        <div class="f-title">${fase.title}</div>
+        <div class="f-sub">${fase.sub}</div>
+      </div>
+      <span class="f-badge" style="background:${fase.bg};color:${fase.tc};border:1px solid ${fase.bc}">${totalXP} XP</span>
+      <span class="f-prog">${doneCount}/${fase.missoes.length}</span>
+      <i class="ti ${unlocked?'ti-chevron-down f-chev'+(isOpen?' open':''):'ti-lock f-chev'}"></i>
+    `;
+    wrap.appendChild(hdr);
+
+    const ms=document.createElement('div');
+    ms.className='missoes'+(isOpen&&unlocked?' open':'');
+
+    if(!unlocked){
+      const h=document.createElement('div');
+      h.className='hint';
+      h.innerHTML='<i class="ti ti-lock" style="font-size:12px;margin-right:4px"></i>Acumule '+fase.unlock+' XP para desbloquear.';
+      ms.appendChild(h);
+    }
+
+    fase.missoes.forEach((m,i)=>{
+      const isDone=!!done[fase.id+'_'+i];
+      const key=fase.id+'_'+i;
+      const hasFile=!!window._files[key];
+      const savedText=window._textos&&window._textos[key]||'';
+
+      const row=document.createElement('div');
+      row.className='m-row'+(isDone?' done':'')+(!unlocked?' locked':'');
+
+      const main=document.createElement('div');
+      main.className='m-main';
+      main.innerHTML=`
+        <div class="m-check"><i class="ti ti-check m-chk-ic"></i></div>
+        <div style="flex:1;min-width:0">
+          <div class="m-lbl">${m.l}</div>
+          <div class="m-dica">${m.d}</div>
+          <div class="m-xp">+${m.xp} XP</div>
+        </div>
+      `;
+      row.appendChild(main);
+
+      if(!isDone && unlocked){
+        const ea=document.createElement('div');
+        ea.className='entrega-area';
+
+        if(m.digitarEmail){
+          // campo digitar e-mail
+          ea.innerHTML=`
+            <div class="entrega-titulo"><i class="ti ti-at" style="font-size:14px"></i> Digite seu e-mail profissional para concluir</div>
+            <input id="etxt_${key}" type="email" placeholder="seunome@gmail.com" value="${savedText}"
+              style="width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid #e0ddf8;font-size:14px;outline:none;margin-bottom:8px"
+              oninput="window._textos=window._textos||{};window._textos['${key}']=this.value;document.getElementById('fbtn_${key}').classList.toggle('show',this.value.includes('@'))">
+            <button class="confirmar-btn ${savedText.includes('@')?'show':''}" id="fbtn_${key}" onclick="confirmarTexto('${fase.id}',${i})">
+              <i class="ti ti-check" style="font-size:15px"></i> Confirmar e-mail
+            </button>
+          `;
+        } else if(m.digitarLink){
+          // campo digitar link LinkedIn
+          ea.innerHTML=`
+            <div class="entrega-titulo"><i class="ti ti-brand-linkedin" style="font-size:14px"></i> Cole o link do seu LinkedIn para concluir</div>
+            <input id="etxt_${key}" type="url" placeholder="linkedin.com/in/seunome" value="${savedText}"
+              style="width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid #e0ddf8;font-size:14px;outline:none;margin-bottom:8px"
+              oninput="window._textos=window._textos||{};window._textos['${key}']=this.value;document.getElementById('fbtn_${key}').classList.toggle('show',this.value.length>5)">
+            <button class="confirmar-btn ${savedText.length>5?'show':''}" id="fbtn_${key}" onclick="confirmarTexto('${fase.id}',${i})">
+              <i class="ti ti-check" style="font-size:15px"></i> Confirmar link
+            </button>
+          `;
+        } else if(m.entrega){
+          // upload de arquivo
+          const accept=m.tipo==='arquivo'?'.pdf,.doc,.docx,image/*,audio/*,video/*':'image/*';
+          const icone=m.tipo==='arquivo'?'ti-file-upload':'ti-camera';
+          ea.innerHTML=`
+            <div class="entrega-titulo"><i class="ti ti-upload" style="font-size:14px"></i> Enviar comprovante para concluir</div>
+            <div class="file-selecionado ${hasFile?'show':''}" id="fst_${key}">
+              <i class="ti ti-paperclip" style="font-size:13px"></i>
+              <span>${hasFile?window._files[key].name:'Arquivo selecionado'}</span>
+            </div>
+            <label class="file-label" for="fi_${key}">
+              <i class="ti ${icone}" style="font-size:18px;color:#534AB7"></i>
+              <span>${m.label}</span>
+            </label>
+            <input class="file-input" type="file" id="fi_${key}" accept="${accept}" onchange="handleFile('${fase.id}',${i},this)">
+            <button class="confirmar-btn ${hasFile?'show':''}" id="fbtn_${key}" onclick="confirmarEntrega('${fase.id}',${i})">
+              <i class="ti ti-check" style="font-size:15px"></i> Confirmar entrega
+            </button>
+          `;
+        } else {
+          // missão sem entrega — marcar manualmente
+          ea.innerHTML=`
+            <button onclick="marcarDone('${fase.id}',${i})"
+              style="width:100%;padding:11px;border-radius:9px;border:none;background:#534AB7;color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
+              <i class="ti ti-check" style="font-size:15px"></i> Marcar como concluída
+            </button>
+          `;
+        }
+        row.appendChild(ea);
+      }
+
+      if(isDone){
+        const ea=document.createElement('div');
+        ea.className='entrega-area';
+        const textoSalvo=aluno['texto_'+key]||'';
+        ea.innerHTML=`
+          <div class="enviado-badge show">
+            <i class="ti ti-circle-check" style="font-size:15px"></i>
+            ${textoSalvo ? textoSalvo : 'Entrega salva na nuvem'}
+          </div>
+        `;
+        row.appendChild(ea);
+      }
+
+      ms.appendChild(row);
+    });
+
+    wrap.appendChild(ms);
+    root.appendChild(wrap);
+  });
+}
+
+// ══ PAINEL FACILITADORA ══
+async function carregarPainel(){
+  const root=document.getElementById('painel-root');
+  root.innerHTML='<div class="loading"><i class="ti ti-loader"></i><br>Carregando entregas...</div>';
+
+  const alunos=await cloudGetAll();
+
+  if(!alunos||alunos.length===0){
+    root.innerHTML='<div class="painel-empty"><i class="ti ti-inbox" style="font-size:32px;display:block;margin-bottom:8px"></i>Nenhuma entrega ainda.</div>';
+    return;
+  }
+
+  root.innerHTML='';
+
+  // ordenar por nome
+  alunos.sort((a,b)=>a.nome.localeCompare(b.nome));
+
+  alunos.forEach((a,ai)=>{
+    const entregas=Object.values(a.entregas||{});
+    const avaliados=a.avaliados||{};
+    const totalEntregas=entregas.length;
+    const totalAv=Object.keys(avaliados).length;
+    const iniciais=a.nome.split(' ').map(x=>x[0]).join('').substring(0,2).toUpperCase();
+
+    const card=document.createElement('div');
+    card.className='aluno-card';
+
+    const hdr=document.createElement('div');
+    hdr.className='aluno-card-hdr';
+    hdr.innerHTML=`
+      <div class="aluno-card-av">${iniciais}</div>
+      <div class="aluno-card-info">
+        <div class="aluno-card-nome">${a.nome}</div>
+        <div class="aluno-card-turma">${a.turma}</div>
+      </div>
+      <div class="aluno-card-stats">
+        <span class="aluno-xp-tag">${a.xpTotal||0} XP</span>
+        <span class="aluno-miss-tag">${totalEntregas} entrega${totalEntregas!==1?'s':''}</span>
+      </div>
+      <i class="ti ti-chevron-down aluno-chev" id="achev_${ai}"></i>
+    `;
+
+    const entregasDiv=document.createElement('div');
+    entregasDiv.className='aluno-entregas';
+    entregasDiv.id='aent_'+ai;
+
+    if(entregas.length===0){
+      entregasDiv.innerHTML='<div style="font-size:12px;color:#aaa;padding:4px 0">Nenhuma entrega enviada ainda.</div>';
+    } else {
+      entregas.forEach((e,ei)=>{
+        const eKey=e.fase+'_'+e.idx;
+        const jaAvaliado=!!avaliados[eKey];
+        const item=document.createElement('div');
+        item.className='entrega-item'+(jaAvaliado?' avaliado':'');
+        item.id='eitem_'+ai+'_'+ei;
+
+        let preview='';
+        if(e.tipo==='texto'){
+          preview=`<div style="background:#EEEDFE;border-radius:9px;padding:9px 12px;font-size:13px;color:#534AB7;font-weight:500;margin-top:6px;word-break:break-all">${e.texto}</div>`;
+        } else {
+          const isImg=e.tipo&&e.tipo.startsWith('image/');
+          preview=isImg
+            ?`<img class="ei-img" src="${e.data64}" alt="entrega" onclick="abrirImgModal('${e.data64}')">`
+            :`<div class="ei-img-doc" onclick="baixarArquivo('${e.data64}','${e.arquivo}')"><i class="ti ti-file-text" style="color:#534AB7"></i></div>`;
+        }
+
+        item.innerHTML=`
+          <div class="ei-info" style="flex:1">
+            <div class="ei-missao">${e.missao}</div>
+            <div class="ei-meta">${e.timestamp}${e.arquivo?' · '+e.arquivo:''}</div>
+            ${e.tipo==='texto'?preview:''}
+            <button class="avaliar-btn ${jaAvaliado?'ok':''}" id="abtn_${ai}_${ei}" onclick="avaliarEntrega('${a.key}','${eKey}','${ai}','${ei}')">
+              ${jaAvaliado?'Avaliado':'Avaliar ✓'}
+            </button>
+          </div>
+          ${e.tipo!=='texto'?preview:''}
+        `;
+        entregasDiv.appendChild(item);
+      });
+    }
+
+    hdr.onclick=()=>{
+      const aberto=entregasDiv.classList.contains('open');
+      entregasDiv.classList.toggle('open',!aberto);
+      document.getElementById('achev_'+ai).classList.toggle('open',!aberto);
+    };
+
+    card.appendChild(hdr);
+    card.appendChild(entregasDiv);
+    root.appendChild(card);
+  });
+}
+
+async function avaliarEntrega(alunoK, missaoK, ai, ei){
+  await cloudAvaliar(alunoK, missaoK);
+  const btn=document.getElementById('abtn_'+ai+'_'+ei);
+  const item=document.getElementById('eitem_'+ai+'_'+ei);
+  if(btn){btn.textContent='Avaliado';btn.classList.add('ok');}
+  if(item)item.classList.add('avaliado');
+}
+
+function abrirImgModal(src){
+  document.getElementById('img-modal-src').src=src;
+  document.getElementById('img-modal').classList.add('show');
+}
+function fecharImgModal(){
+  document.getElementById('img-modal').classList.remove('show');
+  document.getElementById('img-modal-src').src='';
+}
+
+function baixarArquivo(data64,nome){
+  const a=document.createElement('a');
+  a.href=data64;
+  a.download=nome;
+  a.click();
+}
+
+// ══ INIT ══
+localLoad();
+if(aluno.nome&&aluno.turma){
+  mostrarTela('tela-jogo');
+  render();
+} else {
+  mostrarTela('tela-id');
+}
+</script>
+</body>
+</html>
