@@ -209,6 +209,7 @@ html,body{min-height:100%;background:#F5F4FF;font-family:-apple-system,BlinkMacS
 
 <!-- ══ TELA SENHA FACILITADORA ══ -->
 <div id="tela-senha" class="tela">
+  <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:#F5F4FF">
   <div class="id-card">
     <div class="id-logo"><i class="ti ti-shield-check" style="color:#2D2570"></i></div>
     <div class="id-titulo">Área da Facilitadora</div>
@@ -219,24 +220,35 @@ html,body{min-height:100%;background:#F5F4FF;font-family:-apple-system,BlinkMacS
     <div class="facilitadora-link"><button onclick="mostrarTela('tela-id')">← Voltar</button></div>
     <div id="senha-erro" style="color:#e05c5c;font-size:13px;text-align:center;margin-top:10px;display:none">Senha incorreta. Tente novamente.</div>
   </div>
+  </div>
 </div>
 
 <!-- ══ TELA PAINEL ══ -->
 <div id="tela-painel" class="tela">
-  <div class="painel-topbar">
-    <i class="ti ti-layout-dashboard" style="font-size:20px;color:#fff"></i>
-    <div class="painel-titulo">Painel da Facilitadora</div>
-    <button class="painel-back" onclick="mostrarTela('tela-id')">← Sair</button>
+  <div style="background:#2D2570;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10">
+    <i class="ti ti-mail" style="font-size:20px;color:#fff"></i>
+    <div style="font-size:15px;font-weight:700;color:#fff;flex:1">Entregas da Facilitadora</div>
+    <button onclick="mostrarTela('tela-id')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">← Sair</button>
   </div>
-  <div class="painel-list" id="painel-root">
-    <div class="loading"><i class="ti ti-loader" style="font-size:20px"></i><br>Carregando entregas...</div>
+  <div style="padding:20px 16px;display:flex;flex-direction:column;gap:12px">
+    <div style="background:#fff;border-radius:14px;border:1px solid #e0ddf8;padding:20px">
+      <div style="font-size:15px;font-weight:700;color:#2D2570;margin-bottom:8px"><i class="ti ti-inbox"></i> Como receber as entregas</div>
+      <p style="font-size:13px;color:#555;line-height:1.6;margin-bottom:12px">Cada vez que um aluno confirmar uma missão, você recebe um e-mail automático em <b>santossara916@gmail.com</b> com:</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333"><i class="ti ti-user" style="color:#534AB7"></i> Nome e turma do aluno</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333"><i class="ti ti-flag" style="color:#534AB7"></i> Nome da missão entregue</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333"><i class="ti ti-paperclip" style="color:#534AB7"></i> Arquivo, print ou texto anexado</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333"><i class="ti ti-clock" style="color:#534AB7"></i> Data e hora do envio</div>
+      </div>
+    </div>
+    <div style="background:#E1F5EE;border-radius:14px;border:1px solid #9FE1CB;padding:16px">
+      <div style="font-size:13px;font-weight:600;color:#085041;margin-bottom:6px"><i class="ti ti-mail-check"></i> Primeiro acesso</div>
+      <p style="font-size:12.5px;color:#0F6E56;line-height:1.6">Na primeira entrega recebida, o FormSubmit vai mandar um e-mail de confirmação para <b>santossara916@gmail.com</b>. Clique em <b>"Confirm your email"</b> nesse e-mail para ativar o recebimento.</p>
+    </div>
+    <a href="https://mail.google.com" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;background:#534AB7;color:#fff;font-size:14px;font-weight:600;text-decoration:none">
+      <i class="ti ti-brand-google" style="font-size:18px"></i> Abrir Gmail
+    </a>
   </div>
-</div>
-
-<!-- ══ MODAL IMAGEM ══ -->
-<div id="img-modal">
-  <button id="img-modal-close" onclick="fecharImgModal()"><i class="ti ti-x"></i></button>
-  <img id="img-modal-src" src="" alt="Entrega">
 </div>
 
 <script>
@@ -286,36 +298,7 @@ let done={},openFases={f1:true},aluno={nome:'',turma:''};
 window._files={};   // base64 das imagens/arquivos em memória
 window._avaliados={}; // avaliações da facilitadora (em memória nesta sessão)
 
-// ══ STORAGE NUVEM (artifact storage compartilhado) ══
-async function cloudSave(alunoKey, data){
-  try{
-    await window.storage.set('aluno:'+alunoKey, JSON.stringify(data), true);
-  }catch(e){}
-}
-async function cloudGetAll(){
-  try{
-    const res = await window.storage.list('aluno:', true);
-    if(!res||!res.keys)return[];
-    const items=[];
-    for(const k of res.keys){
-      try{
-        const r=await window.storage.get(k, true);
-        if(r&&r.value) items.push(JSON.parse(r.value));
-      }catch(e){}
-    }
-    return items;
-  }catch(e){return[];}
-}
-async function cloudAvaliar(alunoKey, missaoKey){
-  try{
-    const r=await window.storage.get('aluno:'+alunoKey, true);
-    if(!r||!r.value)return;
-    const data=JSON.parse(r.value);
-    data.avaliados=data.avaliados||{};
-    data.avaliados[missaoKey]=true;
-    await window.storage.set('aluno:'+alunoKey, JSON.stringify(data), true);
-  }catch(e){}
-}
+
 
 // ══ LOCAL STORAGE (progresso individual) ══
 function localSave(){try{localStorage.setItem('empg6',JSON.stringify({done,openFases,aluno}));}catch(e){}}
@@ -355,7 +338,6 @@ function verificarSenha(){
   if(v===SENHA){
     document.getElementById('senha-erro').style.display='none';
     mostrarTela('tela-painel');
-    carregarPainel();
   } else {
     document.getElementById('senha-erro').style.display='block';
   }
@@ -398,38 +380,43 @@ async function confirmarEntrega(fid,idx){
   const btn=document.getElementById('fbtn_'+key);
   if(btn){btn.textContent='Enviando...';btn.disabled=true;}
 
-  // salvar na nuvem
   const m=FASES.find(fa=>fa.id===fid).missoes[idx];
   const timestamp=new Date().toLocaleString('pt-BR');
 
-  // buscar dados anteriores ou criar novo
-  let alunoData;
   try{
-    const r=await window.storage.get('aluno:'+alunoKey(), true);
-    alunoData=r&&r.value?JSON.parse(r.value):{nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+    const formData=new FormData();
+    formData.append('_to','santossara916@gmail.com');
+    formData.append('_subject','📬 Entrega: '+m.l+' — '+aluno.nome);
+    formData.append('_template','box');
+    formData.append('_captcha','false');
+    formData.append('Nome',aluno.nome);
+    formData.append('Turma',aluno.turma);
+    formData.append('Missão',m.l);
+    formData.append('XP','+'+m.xp+' XP');
+    formData.append('Data',timestamp);
+    // converte base64 para blob e anexa
+    const res=await fetch(f.data);
+    const blob=await res.blob();
+    formData.append('Arquivo',blob,f.name);
+
+    const resp=await fetch('https://formsubmit.co/ajax/santossara916@gmail.com',{
+      method:'POST',
+      body:formData
+    });
+
+    if(resp.ok){
+      done[key]=true;
+      localSave();
+      showToast('+'+m.xp+' XP — "'+m.l.substring(0,34)+(m.l.length>34?'..':'')+'"');
+      render();
+    } else {
+      if(btn){btn.textContent='Confirmar entrega';btn.disabled=false;}
+      alert('Erro ao enviar. Tente novamente.');
+    }
   }catch(e){
-    alunoData={nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+    if(btn){btn.textContent='Confirmar entrega';btn.disabled=false;}
+    alert('Erro de conexão. Verifique sua internet e tente novamente.');
   }
-
-  alunoData.entregas[key]={
-    missao:m.l,
-    fase:fid,
-    idx:idx,
-    arquivo:f.name,
-    tipo:f.type,
-    data64:f.data,
-    timestamp:timestamp,
-    xp:m.xp
-  };
-  alunoData.xpTotal=calcXP()+m.xp;
-
-  await cloudSave(alunoKey(), alunoData);
-
-  // marcar missão como concluída
-  done[key]=true;
-  localSave();
-  showToast('+'+m.xp+' XP — "'+m.l.substring(0,34)+(m.l.length>34?'..':'')+'"');
-  render();
 }
 
 function marcarDone(fid,idx){
@@ -448,30 +435,39 @@ async function confirmarTexto(fid,idx){
   const m=FASES.find(f=>f.id===fid).missoes[idx];
 
   const btn=document.getElementById('fbtn_'+key);
-  if(btn){btn.textContent='Salvando...';btn.disabled=true;}
+  if(btn){btn.textContent='Enviando...';btn.disabled=true;}
 
-  let alunoData;
   try{
-    const r=await window.storage.get('aluno:'+alunoKey(),true);
-    alunoData=r&&r.value?JSON.parse(r.value):{nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+    const formData=new FormData();
+    formData.append('_to','santossara916@gmail.com');
+    formData.append('_subject','📬 Entrega: '+m.l+' — '+aluno.nome);
+    formData.append('_template','box');
+    formData.append('_captcha','false');
+    formData.append('Nome',aluno.nome);
+    formData.append('Turma',aluno.turma);
+    formData.append('Missão',m.l);
+    formData.append('Resposta',val);
+    formData.append('XP','+'+m.xp+' XP');
+    formData.append('Data',new Date().toLocaleString('pt-BR'));
+
+    const resp=await fetch('https://formsubmit.co/ajax/santossara916@gmail.com',{
+      method:'POST',
+      body:formData
+    });
+
+    if(resp.ok){
+      aluno['texto_'+key]=val;
+      done[key]=true;
+      showToast('+'+m.xp+' XP — "'+m.l.substring(0,34)+'"');
+      localSave();render();
+    } else {
+      if(btn){btn.textContent='Confirmar';btn.disabled=false;}
+      alert('Erro ao enviar. Tente novamente.');
+    }
   }catch(e){
-    alunoData={nome:aluno.nome,turma:aluno.turma,key:alunoKey(),entregas:{}};
+    if(btn){btn.textContent='Confirmar';btn.disabled=false;}
+    alert('Erro de conexão. Verifique sua internet e tente novamente.');
   }
-
-  alunoData.entregas[key]={
-    missao:m.l,fase:fid,idx:idx,
-    arquivo:null,tipo:'texto',
-    texto:val,
-    timestamp:new Date().toLocaleString('pt-BR'),
-    xp:m.xp
-  };
-  alunoData.xpTotal=(calcXP()+m.xp);
-  await cloudSave(alunoKey(),alunoData);
-
-  aluno['texto_'+key]=val;
-  done[key]=true;
-  showToast('+'+m.xp+' XP — "'+m.l.substring(0,34)+'"');
-  localSave();render();
 }
 
 function resetAll(){
@@ -628,122 +624,7 @@ function render(){
   });
 }
 
-// ══ PAINEL FACILITADORA ══
-async function carregarPainel(){
-  const root=document.getElementById('painel-root');
-  root.innerHTML='<div class="loading"><i class="ti ti-loader"></i><br>Carregando entregas...</div>';
 
-  const alunos=await cloudGetAll();
-
-  if(!alunos||alunos.length===0){
-    root.innerHTML='<div class="painel-empty"><i class="ti ti-inbox" style="font-size:32px;display:block;margin-bottom:8px"></i>Nenhuma entrega ainda.</div>';
-    return;
-  }
-
-  root.innerHTML='';
-
-  // ordenar por nome
-  alunos.sort((a,b)=>a.nome.localeCompare(b.nome));
-
-  alunos.forEach((a,ai)=>{
-    const entregas=Object.values(a.entregas||{});
-    const avaliados=a.avaliados||{};
-    const totalEntregas=entregas.length;
-    const totalAv=Object.keys(avaliados).length;
-    const iniciais=a.nome.split(' ').map(x=>x[0]).join('').substring(0,2).toUpperCase();
-
-    const card=document.createElement('div');
-    card.className='aluno-card';
-
-    const hdr=document.createElement('div');
-    hdr.className='aluno-card-hdr';
-    hdr.innerHTML=`
-      <div class="aluno-card-av">${iniciais}</div>
-      <div class="aluno-card-info">
-        <div class="aluno-card-nome">${a.nome}</div>
-        <div class="aluno-card-turma">${a.turma}</div>
-      </div>
-      <div class="aluno-card-stats">
-        <span class="aluno-xp-tag">${a.xpTotal||0} XP</span>
-        <span class="aluno-miss-tag">${totalEntregas} entrega${totalEntregas!==1?'s':''}</span>
-      </div>
-      <i class="ti ti-chevron-down aluno-chev" id="achev_${ai}"></i>
-    `;
-
-    const entregasDiv=document.createElement('div');
-    entregasDiv.className='aluno-entregas';
-    entregasDiv.id='aent_'+ai;
-
-    if(entregas.length===0){
-      entregasDiv.innerHTML='<div style="font-size:12px;color:#aaa;padding:4px 0">Nenhuma entrega enviada ainda.</div>';
-    } else {
-      entregas.forEach((e,ei)=>{
-        const eKey=e.fase+'_'+e.idx;
-        const jaAvaliado=!!avaliados[eKey];
-        const item=document.createElement('div');
-        item.className='entrega-item'+(jaAvaliado?' avaliado':'');
-        item.id='eitem_'+ai+'_'+ei;
-
-        let preview='';
-        if(e.tipo==='texto'){
-          preview=`<div style="background:#EEEDFE;border-radius:9px;padding:9px 12px;font-size:13px;color:#534AB7;font-weight:500;margin-top:6px;word-break:break-all">${e.texto}</div>`;
-        } else {
-          const isImg=e.tipo&&e.tipo.startsWith('image/');
-          preview=isImg
-            ?`<img class="ei-img" src="${e.data64}" alt="entrega" onclick="abrirImgModal('${e.data64}')">`
-            :`<div class="ei-img-doc" onclick="baixarArquivo('${e.data64}','${e.arquivo}')"><i class="ti ti-file-text" style="color:#534AB7"></i></div>`;
-        }
-
-        item.innerHTML=`
-          <div class="ei-info" style="flex:1">
-            <div class="ei-missao">${e.missao}</div>
-            <div class="ei-meta">${e.timestamp}${e.arquivo?' · '+e.arquivo:''}</div>
-            ${e.tipo==='texto'?preview:''}
-            <button class="avaliar-btn ${jaAvaliado?'ok':''}" id="abtn_${ai}_${ei}" onclick="avaliarEntrega('${a.key}','${eKey}','${ai}','${ei}')">
-              ${jaAvaliado?'Avaliado':'Avaliar ✓'}
-            </button>
-          </div>
-          ${e.tipo!=='texto'?preview:''}
-        `;
-        entregasDiv.appendChild(item);
-      });
-    }
-
-    hdr.onclick=()=>{
-      const aberto=entregasDiv.classList.contains('open');
-      entregasDiv.classList.toggle('open',!aberto);
-      document.getElementById('achev_'+ai).classList.toggle('open',!aberto);
-    };
-
-    card.appendChild(hdr);
-    card.appendChild(entregasDiv);
-    root.appendChild(card);
-  });
-}
-
-async function avaliarEntrega(alunoK, missaoK, ai, ei){
-  await cloudAvaliar(alunoK, missaoK);
-  const btn=document.getElementById('abtn_'+ai+'_'+ei);
-  const item=document.getElementById('eitem_'+ai+'_'+ei);
-  if(btn){btn.textContent='Avaliado';btn.classList.add('ok');}
-  if(item)item.classList.add('avaliado');
-}
-
-function abrirImgModal(src){
-  document.getElementById('img-modal-src').src=src;
-  document.getElementById('img-modal').classList.add('show');
-}
-function fecharImgModal(){
-  document.getElementById('img-modal').classList.remove('show');
-  document.getElementById('img-modal-src').src='';
-}
-
-function baixarArquivo(data64,nome){
-  const a=document.createElement('a');
-  a.href=data64;
-  a.download=nome;
-  a.click();
-}
 
 // ══ INIT ══
 localLoad();
